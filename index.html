@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나고야 여행 가이드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday travel tool, calm and precise
+   IDEA a Nagoya transit route card: castle-roof verdigris, kinshachi gold, real subway line colours
+   PICTURE live schematic map of chosen places with the recommended route drawn in line colours
+   COLOUR verdigris #1f6b5c ground band, white panels, gold #d8a31a accent, line colours for legs
+   TYPE IBM Plex Sans KR 700 for titles, 400 for text
+   LAYOUT laptop: picker left, map right, timeline under; phone: title, map, picker, timeline */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1615);--ink:light-dark(#15201e,#e8efed);--mut:light-dark(#566461,#9db0ab);--roof:light-dark(#1f6b5c,#164a40);--roof2:light-dark(#e6f1ee,#15302b);--gold:#d8a31a;--rule:light-dark(#dfe7e4,#25332f);--card:light-dark(#f5f8f7,#141f1d);--map:light-dark(#eef4f1,#101c19);--warn:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,3.4vw,34px)}
+a{color:inherit}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.mut{color:var(--mut)}
+.nw{white-space:nowrap}
+.scroll{overflow-x:auto}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--roof);color:#fff;padding:18px max(5vw,16px) 0;display:flow-root}
+.top h1{font-size:clamp(32px,4.6vw,50px);font-weight:700}
+.top p{margin:6px 0 14px;opacity:.9;max-width:62ch}
+.nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:0;scrollbar-width:none}
+.nav a{flex:none;padding:10px 14px;text-decoration:none;color:#fff;opacity:.85;border-bottom:3px solid transparent;font-weight:500}
+.nav a:hover{opacity:1;border-color:var(--gold)}
+.nav a[aria-current=page]{opacity:1;border-color:var(--gold);font-weight:700}
+.view[hidden]{display:none}
+.view{min-height:60vh;background:var(--bg)}
+@media(min-width:900px){.nav-sticky{position:sticky;top:0;z-index:5}}
+</style>
+<header class="top">
+ <div class="wrap">
+  <h1>나고야 여행 가이드</h1>
+  <p>가고 싶은 곳을 고르면 가장 효율적인 방문 순서와 구간별 교통편, 소요 시간, 교통비, 알맞은 패스를 계산해 드려요.</p>
+ </div>
+</header>
+<nav class="top nav-sticky" style="padding-top:0"><div class="wrap nav">
+ <a href="#planner">경로 플래너</a><a href="#transit">교통·패스</a><a href="#chiikawa">치이카와</a><a href="#sights">명소</a><a href="#food">먹거리</a><a href="#trips">근교</a><a href="#winter">겨울 이벤트</a><a href="#check">체크리스트</a>
+</div></nav>
+
+<style>
+.plan{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.field{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
+.field select,.field input{min-height:44px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);padding:0 10px;color:var(--ink)}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--roof)}
+.grp{margin-top:14px}
+.grp h3{font-size:15px;color:var(--mut);font-weight:500;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--rule);background:var(--bg);cursor:pointer;font-size:15px}
+.chip[aria-pressed=true]{background:var(--roof);border-color:var(--roof);color:#fff}
+.chip b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#111;font-size:12px;margin-right:6px}
+.mapcol{position:sticky;top:64px}
+.fig{position:relative;min-height:min(560px,78vh);border-radius:14px;overflow:hidden;background:var(--map);border:1px solid var(--rule)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{paint-order:stroke;stroke:var(--map);stroke-width:4px;font-size:13px;fill:var(--ink)}
+.maptag{position:absolute;left:10px;bottom:10px;font-size:13px;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:4px 8px;color:var(--mut)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin:14px 0}
+.sum div{background:var(--roof2);border-radius:12px;padding:10px 12px}
+.sum small{display:block;color:var(--mut);font-size:13px}
+.sum strong{font-size:clamp(20px,2.4vw,26px);white-space:nowrap}
+.pass{border-left:4px solid var(--gold);padding:10px 14px;background:var(--card);border-radius:0 12px 12px 0;margin-bottom:14px}
+.tl{list-style:none;margin:0;padding:0}
+.tl>li{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:12px}
+.tl .time{font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:8px}
+.stop>div{padding:8px 0}
+.stop b{font-size:18px}
+.leg>div{border-left:4px solid var(--c,var(--rule));margin:2px 0 2px 10px;padding:6px 0 10px 14px}
+.leg .mode{font-weight:700}
+.leg ul{margin:6px 0;padding-left:18px;font-size:15px}
+.leg .alt{font-size:14px;color:var(--mut)}
+.badge{display:inline-block;padding:1px 8px;border-radius:6px;color:#fff;font-size:13px;font-weight:700;margin-right:4px;white-space:nowrap}
+.warn{color:var(--warn);font-size:14px;margin-top:4px}
+.dw{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mut);margin-top:4px}
+.dw input{width:5em;min-height:36px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);padding:0 8px}
+.pre{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin:0 0 18px}
+.pre button{text-align:left;border:1px solid var(--rule);background:var(--card);border-radius:14px;padding:12px 14px;cursor:pointer;min-height:44px;display:flex;flex-direction:column;gap:2px}
+.pre button[aria-pressed=true]{border-color:var(--roof);box-shadow:inset 0 0 0 2px var(--roof)}
+.pre b{font-size:17px}
+.pre span{font-size:14px;color:var(--mut)}
+.prenote{border-left:4px solid var(--roof);background:var(--card);border-radius:0 12px 12px 0;padding:10px 14px;margin:14px 0 0;font-size:15px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--roof);background:var(--roof);color:#fff;cursor:pointer;font-weight:500}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--rule)}
+.lk{font-size:14px}
+@media(max-width:860px){.plan{grid-template-columns:minmax(0,1fr)}.mapcol{order:-1;position:static}.fig{min-height:340px}}
+</style>
+<section class="band view" data-view="planner"><div class="wrap">
+ <h2>경로 플래너</h2>
+ <p class="mut" style="margin:6px 0 16px">장소를 선택하거나 지도의 점을 누르세요. 소요 시간·요금은 대기와 환승을 포함한 추정치이고, 구간마다 구글 지도로 실시간 시각을 확인할 수 있어요.</p>
+ <div class="pre" id="pre"></div>
+ <div class="plan">
+  <div class="panel">
+   <div class="row">
+    <label class="field">출발지<select id="start"></select></label>
+    <label class="field">요일<select id="day">
+     <option value="1">월요일</option><option value="2">화요일</option><option value="3">수요일</option><option value="4">목요일</option><option value="5">금요일</option><option value="6">토요일</option><option value="0">일요일·공휴일</option>
+    </select></label>
+    <label class="field">출발 시각<input id="t0" type="time" value="09:30"></label>
+    <label class="field">마지막 도착지<select id="end"></select></label>
+    <label class="field">인원<input id="ppl" type="number" min="1" max="20" value="5" style="width:5.5em"></label>
+   </div>
+   <div class="row">
+    <label class="chk"><input type="checkbox" id="opt" checked>최적 순서로 정렬</label>
+        <label class="chk"><input type="checkbox" id="eighth">매월 8일</label>
+   </div>
+   <div id="picker"></div>
+   <div class="row" style="margin-top:14px"><button class="btn" id="gen" type="button">새로 경로 만들기</button><button class="btn ghost" id="clear" type="button">선택 비우기</button></div>
+   <p class="mut" style="font-size:14px;margin:8px 0 0">누를 때마다 출발지·요일·시간·공항 도착 목표에 맞춰 다른 테마의 동선을 추천해요.</p>
+  </div>
+  <div class="mapcol">
+   <div class="fig" id="fig"><svg id="map" role="img" aria-label="선택한 장소와 추천 경로 지도"></svg><span class="maptag" id="maptag"></span></div>
+  </div>
+ </div>
+ <div id="prenote"></div>
+ <div class="sum" id="sum"></div>
+ <div id="passbox"></div>
+ <ol class="tl" id="tl"></ol>
+</div></section>
+
+<style>
+.alt-bg{background:var(--roof2)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:500;color:var(--mut);font-size:14px}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:16px}
+.two h3{font-size:19px;margin-bottom:8px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mut)}}
+</style>
+<section class="band view alt-bg" data-view="transit"><div class="wrap">
+ <h2>교통과 패스</h2>
+ <p class="mut" style="margin:6px 0 0">지하철 기본요금 210엔. 하루 세 번 넘게 타면 패스가 이득이에요. 위 플래너가 일정에 맞는 패스를 자동으로 골라 줍니다.</p>
+ <div class="two">
+  <div>
+   <h3>시내 1일 패스</h3>
+   <table class="stack"><thead><tr><th>패스</th><th>성인</th><th>범위</th></tr></thead><tbody>
+    <tr><td data-l="패스">도니치 에코 킷푸</td><td class="n" data-l="성인">620엔</td><td data-l="범위">토·일·공휴일, 매월 8일. 지하철·시버스·메구루 무제한</td></tr>
+    <tr><td data-l="패스">버스·지하철 1일권</td><td class="n" data-l="성인">870엔</td><td data-l="범위">지하철·시버스·메구루, 당일</td></tr>
+    <tr><td data-l="패스">지하철 24시간권</td><td class="n" data-l="성인">760엔</td><td data-l="범위">지하철만, 첫 개찰부터 24시간</td></tr>
+    <tr><td data-l="패스">메구루 1일권</td><td class="n" data-l="성인">500엔</td><td data-l="범위">관광루트버스 메구루만. 월요일·12/29~1/3 운휴</td></tr>
+   </tbody></table>
+   <p class="mut" style="font-size:14px">패스를 관광지 매표소에 보여주면 입장료 할인을 받는 곳이 많아요. 교통카드(Suica 등)도 그대로 쓸 수 있어요.</p>
+  </div>
+  <div>
+   <h3>센트레어 공항 → 나고야역</h3>
+   <table class="stack"><thead><tr><th>수단</th><th>시간</th><th>요금</th></tr></thead><tbody>
+    <tr><td data-l="수단">메이테츠 μSKY (전석 지정)</td><td class="n" data-l="시간">최단 28분</td><td class="n" data-l="요금">약 1,340~1,430엔</td></tr>
+    <tr><td data-l="수단">메이테츠 특급·급행</td><td class="n" data-l="시간">40~60분</td><td class="n" data-l="요금">기본운임만</td></tr>
+    <tr><td data-l="수단">리무진 버스</td><td class="n" data-l="시간">약 55분</td><td class="n" data-l="요금">약 1,500엔</td></tr>
+   </tbody></table>
+   <p class="mut" style="font-size:14px">메이테츠 나고야역은 재개발 공사로 동선이 복잡해요. 환승 시간을 넉넉히 잡으세요. μSKY 요금은 자료마다 달라 범위로 적었어요.</p>
+  </div>
+ </div>
+</div></section>
+
+<style>
+.searchbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 18px}
+.searchbar input{flex:1 1 220px;min-height:46px;border:1px solid var(--rule);border-radius:10px;padding:0 14px;background:var(--bg)}
+.searchbar a{min-height:46px;display:inline-flex;align-items:center;padding:0 14px;border-radius:10px;border:1px solid var(--rule);text-decoration:none;font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card h3{font-size:19px}
+.card .jp{font-size:13px;color:var(--mut)}
+.card p{margin:0;font-size:15px}
+.card dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font-size:14px}
+.card dt{color:var(--mut)}
+.card dd{margin:0}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.links a,.links button{font-size:14px;min-height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+.links button[aria-pressed=true]{background:var(--roof);color:#fff;border-color:var(--roof)}
+.empty{color:var(--mut);padding:10px 0}
+</style>
+<style>
+.ck{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px;margin-top:16px;align-items:start}
+.shop{list-style:none;margin:0;padding:0}
+.shop li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.shop b{font-size:17px}
+.shop .fl{font-weight:700;color:var(--roof);white-space:nowrap}
+.shop p{grid-column:1/-1;margin:0;font-size:15px;color:var(--mut)}
+@media(max-width:760px){.ck{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band view" data-view="chiikawa"><div class="wrap">
+ <h2>치이카와 샵 모아보기 · 나고야 PARCO</h2>
+ <p class="mut" style="margin:6px 0 0">나고야의 치이카와 매장은 사카에 남쪽 나고야 PARCO(中区栄3-29-1)에 모여 있어요. 지하철 메이조선 야바초역과 바로 이어져서 오스 상점가와 묶어 다니기 좋아요.</p>
+ <div class="ck">
+  <ul class="shop">
+   <li><b>치이카와랜드 나고야 PARCO점</b><span class="fl">동관 3층</span><p>키디랜드 안의 공식 굿즈숍. 입장은 무료지만 붐빌 땐 LINE 사전 추첨 예약이 필요할 수 있어요. 지금은 '치이카와 클리닉' 한정 굿즈 행사 중(2026.11.27~)이에요.</p></li>
+   <li><b>치이카와야키</b><span class="fl">서관 B1</span><p>2026년 3월 문을 연 캐릭터 모양 과자 가게. 이 매장에서만 파는 맛(팥버터·딸기·치즈)이 있어요.</p></li>
+   <li><b>치이카와 라멘 부타</b><span class="fl">서관 7층</span><p>만화 속 라멘집을 재현한 지로계 라멘. 11:00~21:00(마지막 입장 20:30), 사전 예약 우선이고 굿즈만 사러 들어갈 수는 없어요. 기간 한정 매장이라 방문 전 운영 여부를 확인하세요.</p></li>
+   <li><b>치이카와 베이커리 팝업</b><span class="fl">서관 8층</span><p>2026년 12월 11일부터 기간 한정. 팥을 쓴 나고야 한정 빵과 굿즈를 팔아요.</p></li>
+  </ul>
+  <div class="cards" id="c-chiikawa"></div>
+ </div>
+</div></section>
+
+<section class="band view" data-view="sights"><div class="wrap">
+ <h2>시내 명소</h2>
+ <div class="searchbar"><input id="q-sights" type="search" placeholder="명소 검색 (예: 성, 박물관, 야경)" aria-label="명소 검색"><a id="w-sights" href="https://www.google.com/search?q=%EB%82%98%EA%B3%A0%EC%95%BC%20%EA%B0%80%EB%B3%BC%EB%A7%8C%ED%95%9C%EA%B3%B3">웹에서 더 찾기</a></div>
+ <div class="cards" id="c-sights"></div>
+</div></section>
+
+<section class="band view alt-bg" data-view="food"><div class="wrap">
+ <h2>나고야메시, 꼭 먹어볼 음식</h2>
+ <div class="searchbar"><input id="q-food" type="search" placeholder="음식 검색 (예: 장어, 우동, 아침)" aria-label="음식 검색"><a id="w-food" href="https://search.naver.com/search.naver?query=%EB%82%98%EA%B3%A0%EC%95%BC%20%EB%A7%9B%EC%A7%91">웹에서 더 찾기</a></div>
+ <div class="cards" id="c-food"></div>
+</div></section>
+
+<section class="band view" data-view="trips"><div class="wrap">
+ <h2>근교 당일치기</h2>
+ <div class="searchbar"><input id="q-trips" type="search" placeholder="근교 검색 (예: 지브리, 일루미네이션)" aria-label="근교 검색"><a id="w-trips" href="https://www.google.com/search?q=%EB%82%98%EA%B3%A0%EC%95%BC%20%EA%B7%BC%EA%B5%90%20%EC%97%AC%ED%96%89">웹에서 더 찾기</a></div>
+ <div class="cards" id="c-trips"></div>
+</div></section>
+
+<style>
+.ev{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:0}
+.ev li{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.ev .d{font-weight:700;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.ev li{grid-template-columns:minmax(0,1fr);gap:2px}}
+.cl{list-style:none;padding:0;margin:16px 0 0;columns:2 300px;column-gap:28px}
+.cl li{break-inside:avoid}
+.cl label{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:8px 0}
+.cl input{width:20px;height:20px;margin-top:3px;accent-color:var(--roof);flex:none}
+footer{background:var(--roof);color:#fff}
+footer a{color:#fff}
+footer ul{padding-left:18px;margin:10px 0 0}
+</style>
+<section class="band view alt-bg" data-view="winter"><div class="wrap">
+ <h2>이번 겨울 볼거리 (2026~2027)</h2>
+ <ul class="ev">
+  <li><span class="d">2026.12.4 ~ 12.25</span><span><b>NAGOYA PORT WINTER ILLUMINATION</b> · 나고야항 JETTY 광장과 수족관 앞에 LED 약 17만 개</span></li>
+  <li><span class="d">2026.11.7 ~ 12.25</span><span><b>노리타케의 숲 크리스마스</b> · 리본을 주제로 꾸민 야외 장식</span></li>
+  <li><span class="d">2026.11.11 ~ 2027.1.15</span><span><b>나고야 루센트 타워 윈터 일루미네이션</b> · 나고야역 북쪽</span></li>
+  <li><span class="d">2026.10.17 ~ 2027.5.31</span><span><b>나바나노사토 일루미네이션</b> · 12/23~25는 사전 구매만, 2027.1.6~7 휴원</span></li>
+  <li><span class="d">12/29 ~ 1/3</span><span><b>연말연시 주의</b> · 나고야성 12/29~31·1/1 휴무, 메구루 버스 운휴. 아쓰타 신궁 새해 참배는 크게 붐벼요</span></li>
+  <li><span class="d">2027.2.1 ~ 2.28</span><span><b>나고야성 혼마루 바깥 무료 개방</b> · 시가 예고한 실증실험</span></li>
+ </ul>
+</div></section>
+
+<section class="band view" data-view="check"><div class="wrap">
+ <h2>출발 전 체크리스트</h2>
+ <ul class="cl" id="cl"></ul>
+</div></section>
+
+<footer class="band"><div class="wrap">
+ <h2 style="font-size:24px">출처와 기준</h2>
+ <p style="opacity:.9;margin:8px 0 0">요금·시간은 2026년 12월 초 확인 기준이에요. 이동 시간·교통비·영업시간은 추정치이니 방문 전 공식 사이트에서 확인하세요.</p>
+ <ul>
+  <li><a href="https://www.nagoyajo.city.nagoya.jp/en/information">나고야성 방문 안내</a></li>
+  <li><a href="https://www.kotsu.city.nagoya.jp/en/pc/TICKET/TRP0001071.htm">나고야시 교통국 1일 승차권</a></li>
+  <li><a href="https://nagoya-info.jp/en/useful/meguru_guide">Visit Nagoya 메구루 버스</a></li>
+  <li><a href="https://ghibli-park.jp/en/ticket/">지브리 파크 티켓</a></li>
+  <li><a href="https://toyota-automobile-museum.jp/en/visit/admission/">도요타 자동차 박물관 요금</a></li>
+  <li><a href="https://www.houraiken.com/english/honten">아쓰타 호라이켄 본점</a></li>
+  <li><a href="https://aichinow.pref.aichi.jp/ko/">Aichi Now 아이치 공식 관광</a></li>
+ </ul>
+</div></footer>
+
+<script>
+{
+const LN={
+ H:{n:'히가시야마선',c:'#E8A300',op:'sub',w:3},
+ M:{n:'메이조선',c:'#7D5BA6',op:'sub',w:3},
+ K:{n:'메이코선',c:'#9A7CC4',op:'sub',w:4},
+ S:{n:'사쿠라도리선',c:'#D7263D',op:'sub',w:3},
+ T:{n:'쓰루마이선',c:'#1E9BD7',op:'sub',w:3},
+ JR:{n:'JR선',c:'#F07B1D',op:'jr',w:4},
+ MT:{n:'메이테츠',c:'#C8102E',op:'mt',w:5},
+ MU:{n:'메이테츠 μSKY',c:'#1C4E9C',op:'mu',w:8},
+ KT:{n:'긴테쓰 나고야선',c:'#A3001B',op:'kt',w:6},
+ BN:{n:'나바나 직행버스',c:'#5E8C31',op:'bn',w:8},
+ LI:{n:'리니모',c:'#2A9D8F',op:'li',w:4},
+ AO:{n:'아오나미선',c:'#2B6CB0',op:'ao',w:7},
+ MG:{n:'메구루 버스',c:'#B8860B',op:'mg',w:15},
+ walk:{n:'도보 환승',c:'#888',op:'walk',w:0}
+};
+const ST={nagoya:['나고야',35.1709,136.8816],kamejima:['가메지마',35.1781,136.8768],fushimi:['후시미',35.169,136.8976],sakae:['사카에',35.17,136.9085],shinsakae:['신사카에마치',35.1705,136.9176],chikusa:['지쿠사',35.1705,136.9306],imaike:['이마이케',35.1696,136.9372],ikeshita:['이케시타',35.1669,136.9455],kakuozan:['가쿠오잔',35.1647,136.9534],motoyama:['모토야마',35.1628,136.9627],higashiyamakoen:['히가시야마코엔',35.1586,136.9717],hoshigaoka:['호시가오카',35.1628,136.986],issha:['잇샤',35.1685,136.9967],kamiyashiro:['가미야시로',35.1736,137.0059],hongo:['혼고',35.1766,137.0129],fujigaoka:['후지가오카',35.1826,137.0212],kanayama:['가나야마',35.143,136.9005],higashibetsuin:['히가시베쓰인',35.1525,136.9044],kamimaezu:['가미마에즈',35.1585,136.906],yabacho:['야바초',35.1631,136.908],hisaya:['히사야오도리',35.1733,136.9082],nagoyajo:['나고야조',35.181,136.9064],meijokoen:['메이조코엔',35.1878,136.9054],kurokawa:['구로카와',35.1972,136.9068],shiga:['시가혼도리',35.2018,136.9163],heian:['헤이안도리',35.2032,136.9255],ozone:['오조네',35.1915,136.9354],sunadabashi:['스나다바시',35.1863,136.9531],chayagasaka:['차야가사카',35.1785,136.9612],jiyugaoka:['지유가오카',35.1716,136.966],nagoyadaigaku:['나고야다이가쿠',35.1544,136.9663],yagotonisseki:['야고토닛세키',35.1474,136.9614],yagoto:['야고토',35.138,136.9642],rihabiri:['소고리하비리센터',35.1317,136.9552],mizuho:['미즈호운도조히가시',35.124,136.9494],aratamabashi:['아라타마바시',35.1188,136.94],myoon:['묘온도리',35.1175,136.9295],horita:['호리타',35.1188,136.9188],tenmacho:['덴마초',35.123,136.9126],jinguunishi:['진구니시',35.1294,136.9046],nishitakakura:['니시타카쿠라',35.1347,136.9035],hibino:['히비노',35.1349,136.8964],rokubancho:['로쿠반초',35.1251,136.8897],tokaidori:['도카이도리',35.1147,136.8862],minatoku:['미나토쿠야쿠쇼',35.1063,136.8846],tsukiji:['쓰키지구치',35.0976,136.8823],nagoyako:['나고야코',35.0906,136.8813],kokusai:['고쿠사이센터',35.1736,136.8889],marunouchi:['마루노우치',35.1737,136.8977],takaoka:['다카오카',35.1744,136.919],kurumamichi:['구루마미치',35.1772,136.9296],sengencho:['센겐초',35.1823,136.896],osukannon:['오스칸논',35.1604,136.8984],tsurumai:['쓰루마이',35.1563,136.9175],sako:['사코',35.1797,136.877],jingumae:['진구마에',35.127,136.9118],centrair:['주부국제공항',34.8584,136.8155],inuyama:['이누야마',35.3793,136.9446],nagashima:['긴테쓰나가시마',35.0869,136.7013],nabanabus:['나바나노사토 정류장',35.0814,136.7028],geidai:['게이다이도리',35.1786,137.056],expo:['아이치큐하쿠키넨코엔',35.1716,137.0855],kinjofuto:['긴조후토',35.046,136.8483],
+mg_nagoya:['메구루 나고야역',35.1714,136.8832],mg_toyota:['메구루 도요타기념관',35.1816,136.8782],mg_noritake:['메구루 노리타케의 숲',35.1796,136.8808],mg_castle:['메구루 나고야성',35.183,136.901],mg_tokugawa:['메구루 도쿠가와원',35.1846,136.933],mg_mirai:['메구루 MIRAI TOWER',35.1726,136.9078],mg_fushimi:['메구루 히로코지후시미',35.1692,136.896]};
+const SEQ=[
+ ['H',['kamejima',0],['nagoya',2],['fushimi',2],['sakae',2],['shinsakae',2],['chikusa',2],['imaike',2],['ikeshita',2],['kakuozan',2],['motoyama',2],['higashiyamakoen',2],['hoshigaoka',2],['issha',2],['kamiyashiro',2],['hongo',2],['fujigaoka',2]],
+ ['M',['kanayama',0],['higashibetsuin',2],['kamimaezu',2],['yabacho',1],['sakae',2],['hisaya',1],['nagoyajo',2],['meijokoen',2],['kurokawa',2],['shiga',2],['heian',1],['ozone',2],['sunadabashi',3],['chayagasaka',2],['jiyugaoka',2],['motoyama',2],['nagoyadaigaku',2],['yagotonisseki',2],['yagoto',2],['rihabiri',2],['mizuho',2],['aratamabashi',2],['myoon',2],['horita',2],['tenmacho',1],['jinguunishi',2],['nishitakakura',2],['kanayama',2]],
+ ['K',['kanayama',0],['hibino',2],['rokubancho',2],['tokaidori',2],['minatoku',2],['tsukiji',2],['nagoyako',2]],
+ ['S',['nagoya',0],['kokusai',2],['marunouchi',1],['hisaya',2],['takaoka',2],['kurumamichi',2],['imaike',2]],
+ ['T',['sengencho',0],['marunouchi',2],['fushimi',1],['osukannon',2],['kamimaezu',2],['tsurumai',2]],
+ ['JR',['nagoya',0],['kanayama',4]],
+ ['MT',['sako',0],['nagoya',3],['kanayama',4],['jingumae',3],['centrair',25]],
+ ['MT',['nagoya',0],['inuyama',30]],
+ ['MU',['nagoya',0],['centrair',28]],
+ ['KT',['nagoya',0],['nagashima',25]],
+ ['BN',['nagashima',0],['nabanabus',10]],
+ ['LI',['fujigaoka',0],['geidai',7],['expo',6]],
+ ['AO',['nagoya',0],['kinjofuto',24]]
+];
+const MGLOOP=[['mg_nagoya',0],['mg_toyota',8],['mg_noritake',4],['mg_castle',15],['mg_tokugawa',15],['mg_mirai',15],['mg_fushimi',7],['mg_nagoya',8]];
+const WALKX=[['mg_castle','nagoyajo',5],['mg_mirai','hisaya',3],['mg_fushimi','fushimi',3],['mg_nagoya','nagoya',4]];
+const adj={};
+const ae=(a,b,t,l)=>{(adj[a]=adj[a]||[]).push({from:a,to:b,t,l})};
+for(const s of SEQ){const l=s[0];for(let i=2;i<s.length;i++){ae(s[i-1][0],s[i][0],s[i][1],l);ae(s[i][0],s[i-1][0],s[i][1],l)}}
+for(let i=1;i<MGLOOP.length;i++)ae(MGLOOP[i-1][0],MGLOOP[i][0],MGLOOP[i][1],'MG');
+for(const [a,b,t] of WALKX){ae(a,b,t,'walk');ae(b,a,t,'walk')}
+
+// open/close in minutes; last = last entry; off = closed weekdays (0=Sun)
+const P=[
+ {id:'nagoya-sta',cat:'hub',n:'나고야역',jp:'名古屋駅',ll:[35.1709,136.8816],acc:[['nagoya',0],['mg_nagoya',4]],stay:30,d:'JR·지하철·메이테츠·긴테쓰가 모이는 관문. JR 센트럴타워즈와 미드랜드 스퀘어에서 쇼핑과 전망을 즐길 수 있어요.',fee:'무료'},
+ {id:'castle',cat:'sights',n:'나고야성 혼마루 어전',jp:'名古屋城 本丸御殿',ll:[35.1855,136.8992],acc:[['nagoyajo',6],['mg_castle',3],['sengencho',12]],stay:100,h:[540,990,960],d:'금박 장지문으로 화려하게 복원된 영주의 궁전. 천수각 지붕의 황금 샤치호코는 밖에서 감상해요. 천수각 내부는 현재 입장 불가.',fee:'성인 1,000엔 (2026.10~), 중학생 이하 무료',xh:'9:00~16:30, 어전 입장 16:00까지 · 12/29~31, 1/1 휴무',url:'https://www.nagoyajo.city.nagoya.jp/'},
+ {id:'kinshachi',cat:'food',n:'긴샤치 요코초',jp:'金シャチ横丁',ll:[35.1838,136.9030],acc:[['nagoyajo',5],['mg_castle',2]],stay:50,d:'나고야성 정문·동문 옆 먹거리 골목. 나고야메시를 한곳에서 맛보기 좋아 성 관람 뒤 점심 장소로 알맞아요.',fee:'메뉴별'},
+ {id:'tokugawa',cat:'sights',n:'도쿠가와 미술관·도쿠가와원',jp:'徳川美術館 徳川園',ll:[35.1849,136.9339],acc:[['ozone',12],['mg_tokugawa',2]],stay:90,h:[600,1020,990],off:[1],d:'오와리 도쿠가와 가문의 보물을 모은 미술관과 연못 회유식 일본 정원. 단풍과 겨울 설경이 아름다워요.',fee:'공식 확인',xh:'대략 10:00~17:00 · 월요일 휴관'},
+ {id:'toyota-museum',cat:'sights',n:'도요타 산업기술기념관',jp:'トヨタ産業技術記念館',ll:[35.182,136.8776],acc:[['sako',3],['kamejima',10],['mg_toyota',1]],stay:120,h:[570,1020,990],off:[1],d:'도요타 그룹이 시작된 붉은 벽돌 방직공장을 개조한 박물관. 방직기계관과 자동차관의 실연 시연이 볼거리. 비 오는 날 추천.',fee:'성인 약 500엔 (공식 확인)',xh:'9:30~17:00 · 월요일 휴관',url:'https://www.tcmit.org/english/'},
+ {id:'noritake',cat:'sights',n:'노리타케의 숲',jp:'ノリタケの森',ll:[35.1795,136.8802],acc:[['kamejima',5],['mg_noritake',1]],stay:45,d:'도자기 브랜드 노리타케의 옛 공장 터를 정원과 갤러리로 꾸민 곳. 겨울엔 크리스마스 장식이 열려요.',fee:'정원 무료'},
+ {id:'mirai',pref:[1020,1240],cat:'sights',n:'주부전력 MIRAI TOWER',jp:'中部電力 MIRAI TOWER',ll:[35.1723,136.9083],acc:[['hisaya',1],['sakae',4],['mg_mirai',1]],stay:45,h:[600,1260,1240],d:'1954년 세워진 옛 나고야 TV탑. 탑으로는 처음 국가 중요문화재가 됐어요. 높이 90m·100m 전망대에서 사카에 야경을 봐요.',fee:'성인 약 1,300엔',xh:'10:00~21:00 (토 21:40)',url:'https://www.nagoya-tv-tower.co.jp/'},
+ {id:'oasis',pref:[1020,1320],cat:'sights',n:'오아시스 21',jp:'オアシス21',ll:[35.171,136.91],acc:[['sakae',2],['hisaya',3]],stay:30,d:'물이 흐르는 유리 지붕 위를 걸을 수 있는 사카에의 랜드마크. MIRAI TOWER와 함께 야경 코스로 좋아요.',fee:'무료'},
+ {id:'osu-kannon',cat:'sights',n:'오스칸논',jp:'大須観音',ll:[35.1596,136.8972],acc:[['osukannon',2]],stay:25,d:'붉은 본당이 인상적인 사찰. 경내 비둘기와 기념사진, 매달 18·28일 골동품 시장이 열려요.',fee:'무료'},
+ {id:'chiikawa',cat:'chiikawa',n:'나고야 PARCO 치이카와 샵',jp:'名古屋PARCO ちいかわ',ll:[35.1642,136.9067],acc:[['yabacho',2],['sakae',8],['kamimaezu',8]],stay:120,h:[600,1260,1230],d:'치이카와랜드(동관 3층), 치이카와야키(서관 B1), 치이카와 라멘 부타(서관 7층), 12/11부터 베이커리 팝업(서관 8층)이 한 건물에 모여 있어요.',fee:'입장 무료 · 혼잡 시 사전 추첨',xh:'PARCO 영업시간 기준, 라멘 부타 11:00~21:00',url:'https://nagoya.parco.jp/'},
+ {id:'osu-shop',cat:'sights',n:'오스 상점가',jp:'大須商店街',ll:[35.1592,136.903],acc:[['kamimaezu',3],['osukannon',4],['yabacho',6]],stay:90,h:[600,1200,1170],d:'길거리 음식, 빈티지 숍, 전자상가가 뒤섞인 아케이드. 반나절 산책과 군것질 코스.',fee:'무료',xh:'가게별, 대략 10:00~20:00'},
+ {id:'science',cat:'sights',n:'나고야시 과학관',jp:'名古屋市科学館',ll:[35.165,136.8995],acc:[['fushimi',5]],stay:120,h:[570,1020,990],off:[1],d:'세계 최대급 돔 플라네타리움과 인공 회오리 실험이 유명해요. 아이와 함께라면 추천.',fee:'공식 확인',xh:'대략 9:30~17:00 · 월요일 휴관'},
+ {id:'atsuta',cat:'sights',n:'아쓰타 신궁',jp:'熱田神宮',ll:[35.1279,136.9087],acc:[['jingumae',3],['jinguunishi',7]],stay:60,d:'삼종신기 중 하나인 구사나기 검을 모신 것으로 알려진 신사. 숲길이 조용해 아침 산책에 좋아요.',fee:'무료'},
+ {id:'shirotori',cat:'sights',n:'시라토리 정원',jp:'白鳥庭園',ll:[35.131,136.9005],acc:[['jinguunishi',10],['jingumae',15]],stay:45,h:[540,1020,990],off:[1],d:'아쓰타 신궁 근처의 넓은 일본 정원. 다실에서 말차를 마실 수 있어요.',fee:'공식 확인',xh:'대략 9:00~17:00 · 월요일 휴원'},
+ {id:'aquarium',cat:'sights',n:'나고야항 수족관',jp:'名古屋港水族館',ll:[35.0909,136.8784],acc:[['nagoyako',5]],stay:150,h:[570,1020,960],off:[1],d:'범고래와 돌고래 공연으로 유명한 대형 수족관. 12월엔 항구 일루미네이션도 함께 즐겨요.',fee:'공식 확인',xh:'대략 9:30~17:00 · 주로 월요일 휴관'},
+ {id:'higashiyama',cat:'sights',n:'히가시야마 동식물원',jp:'東山動植物園',ll:[35.1567,136.9755],acc:[['higashiyamakoen',3]],stay:180,h:[540,1010,990],off:[1],d:'동물원·식물원·전망탑이 한데 모인 대형 공원. 꼬박 반나절이 걸려요.',fee:'공식 확인',xh:'대략 9:00~16:50 · 월요일 휴원'},
+ {id:'horaiken',h:[690,1230,1200],cat:'food',n:'아쓰타 호라이켄 본점',jp:'あつた蓬莱軒 本店',ll:[35.1226,136.9086],acc:[['tenmacho',7],['jingumae',9]],stay:60,d:'히츠마부시의 원조집. 오픈 전 줄 서기 추천. 사카에 마쓰자카야에도 지점이 있어요.',fee:'히츠마부시 4,600엔',url:'https://www.houraiken.com/english/honten'},
+ {id:'yabaton',h:[660,1290,1260],cat:'food',n:'야바톤 야바초 본점',jp:'矢場とん 矢場町本店',ll:[35.1618,136.9073],acc:[['yabacho',5],['kamimaezu',7]],stay:50,d:'된장 소스 돈카츠 미소카츠의 대표 가게. 오스·사카에와 함께 묶기 좋아요.',fee:'메뉴별'},
+ {id:'ghibli',hw:[540,1020,960],cat:'trips',n:'지브리 파크',jp:'ジブリパーク',ll:[35.172,137.0868],acc:[['expo',5]],stay:330,h:[600,1020,960],off:[2],d:'아이치 엑스포 기념공원 안 5개 구역. 날짜 지정 예약제로 현장 판매가 없어요. 토토로 집은 프리미엄 패스로만 들어가요.',fee:'프리미엄 7,300엔 / 스탠다드 3,300엔 (주말 +500엔)',xh:'평일 10:00~17:00, 주말 9:00~17:00 · 보통 화요일 휴원',url:'https://ghibli-park.jp/en/'},
+ {id:'toyota-auto',cat:'trips',n:'도요타 자동차 박물관',jp:'トヨタ博物館',ll:[35.1771,137.0593],acc:[['geidai',5]],stay:120,h:[570,1020,990],off:[1],d:'세계 자동차 역사를 실차로 보여주는 박물관. 지브리 파크와 같은 리니모 노선이라 묶기 좋아요.',fee:'성인 1,200엔',xh:'대략 9:30~17:00 · 월요일 휴관',url:'https://toyota-automobile-museum.jp/en/'},
+ {id:'nabana',dusk:960,pref:[960,1200],cat:'trips',n:'나바나노사토',jp:'なばなの里',ll:[35.0812,136.7035],acc:[['nabanabus',1]],stay:150,h:[600,1260,1200],d:'수백만 개 LED로 꾸미는 일본 최대급 겨울 일루미네이션. 해 질 무렵 도착이 가장 좋아요. 12/23~25는 사전 구매만 가능.',fee:'약 2,500~3,200엔',xh:'10:00~21:00 · 2027.1.6~7 휴원',url:'https://www.nagashima-onsen.co.jp/nabana/'},
+ {id:'inuyama',cat:'trips',n:'이누야마성',jp:'犬山城',ll:[35.3883,136.9393],acc:[['inuyama',20]],stay:150,h:[540,1020,990],d:'일본에서 가장 오래된 천수각 가운데 하나. 성 아래 옛 거리에서 군것질하며 걷기 좋아요.',fee:'공식 확인',xh:'대략 9:00~17:00'},
+ {id:'legoland',cat:'trips',n:'레고랜드 재팬',jp:'レゴランド・ジャパン',ll:[35.0503,136.8437],acc:[['kinjofuto',5]],stay:300,h:[600,1020,960],d:'아이 동반 가족에게 인기인 테마파크. 휴무일이 불규칙하니 달력을 꼭 확인하세요.',fee:'공식 확인',xh:'운영일·시간 변동'},
+ {id:'scmaglev',cat:'trips',n:'리니어·철도관',jp:'リニア・鉄道館',ll:[35.047,136.8504],acc:[['kinjofuto',2]],stay:120,h:[600,1050,1020],off:[2],d:'JR 도카이의 신칸센과 초전도 리니어 실차 전시. 레고랜드와 같은 역이에요.',fee:'공식 확인',xh:'대략 10:00~17:30 · 보통 화요일 휴관'},
+ {id:'stay',cat:'hub',n:'숙소 YONESHO BLD',jp:'名古屋市東区葵1-18-32',ll:[35.1752,136.9178],acc:[['takaoka',5],['shinsakae',8],['hisaya',12]],stay:0,d:'1개 층 통째로 쓰는 아파트형 숙소. 사카에 도심까지 약 530m, 신사카에마치역 약 610m.',fee:'—'},
+ {id:'centrair',cat:'hub',n:'센트레어 공항',jp:'中部国際空港',ll:[34.8584,136.8155],acc:[['centrair',3]],stay:0,d:'나고야의 국제공항. μSKY로 나고야역까지 최단 28분.',fee:'—'}
+];
+const FOOD=[
+ ['히츠마부시','ひつまぶし','잘게 썬 장어덮밥을 그대로, 양념 얹어, 오차즈케로 세 번 즐겨요.','아쓰타 호라이켄'],
+ ['미소카츠','味噌カツ','진한 붉은 된장 소스를 끼얹은 돈카츠.','야바톤'],
+ ['데바사키','手羽先','달고 짭짤한 소스에 후추를 듬뿍 뿌린 닭날개 튀김.','세카이노 야마짱, 후라보'],
+ ['미소니코미 우동','味噌煮込みうどん','뚝배기에 끓인 쫄깃한 된장 우동.','야마모토야'],
+ ['기시멘','きしめん','넓고 납작한 면의 우동. 역 플랫폼 서서 먹는 집도 명물.','나고야역 플랫폼'],
+ ['대만 라멘','台湾ラーメン','다진고기와 고추가 들어간 매운 라멘. 이름과 달리 나고야에서 탄생.','미센'],
+ ['텐무스','天むす','작은 새우튀김을 넣은 주먹밥. 기차 여행 도시락으로 좋아요.','역·지하상가'],
+ ['모닝 서비스','モーニング','커피 한 잔 값에 토스트와 달걀이 딸려 나오는 아침 문화.','고메다 커피, 동네 킷사텐'],
+ ['오구라 토스트','小倉トースト','버터 토스트 위에 팥앙금을 올린 나고야식 디저트.','킷사텐 아침 메뉴']
+];
+const CHECK=['지브리 파크 티켓 (입장 2개월 전 10일 14시 오픈)','나바나노사토 12/23~25 방문이면 사전 구매','Visit Japan Web 입국 등록','교통카드(모바일 Suica 등) 또는 날짜별 1일 패스','현금 조금 준비 (현금만 받는 창구가 있어요)','여행자 보험','110V 돼지코 어댑터','두꺼운 외투와 목도리 (12월은 쌀쌀해요)','인기 식당은 오픈 직후나 평일 15~17시 방문'];
+
+const byId=Object.fromEntries(P.map(p=>[p.id,p]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hm=m=>{m=Math.round(m);const h=Math.floor(m/60)%24,mm=m%60;return h+':'+String(mm).padStart(2,'0')};
+const yen=n=>n.toLocaleString('ko-KR')+'엔';
+const r10=n=>Math.round(n/10)*10;
+const hav=(a,b)=>{const R=6371,t=x=>x*Math.PI/180;const dl=t(b[0]-a[0]),dn=t(b[1]-a[1]);const x=Math.sin(dl/2)**2+Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const gm=(a,b,mode)=>`https://www.google.com/maps/dir/?api=1&origin=${a[0]},${a[1]}&destination=${b[0]},${b[1]}&travelmode=${mode}`;
+
+const PRE=[
+ {k:'d1',t:'12/11 (금) 도착일',s:'19시대 착륙 → 숙소 체크인 → 오아시스 21 야경 산책',st:{start:'centrair',t0:'20:00',day:5,eighth:false,opt:false,end:'stay',dl:'',sel:['stay','oasis'],dw:{stay:20,oasis:30}},
+  note:'한국에서 17:10에 출발하면 나고야에는 19시쯤 착륙해요. 입국 심사와 짐 찾기를 마치고 20:00에 공항을 출발한다고 잡았어요. μSKY로 나고야역, 사쿠라도리선으로 다카오카역까지 가서 21시쯤 숙소에 도착해요. 이날은 짐을 풀고 걸어서 15분 거리인 오아시스 21 야경만 가볍게 봐요. 늦은 저녁은 사카에의 데바사키 가게(세카이노 야마짱 등)가 늦게까지 열어요.'},
+ {k:'d2',t:'12/12 (토) 시내 + 나바나',s:'나고야성 → 긴샤치 점심 → 도요타 기념관 → 나바나 일루미네이션',st:{start:'stay',t0:'08:30',day:6,eighth:false,opt:false,end:'stay',dl:'',sel:['castle','kinshachi','toyota-museum','nabana'],dw:{castle:100,kinshachi:60,'toyota-museum':150,nabana:180}},
+  note:'온전히 쓸 수 있는 유일한 하루라 가장 알차게 짰어요. 숙소에서 가까운 나고야성에 개장(9:00) 직후 들어가면 한산해요. 오후에는 서쪽 도요타 산업기술기념관으로 가고, 사코역에서 메이테츠와 긴테쓰를 갈아타 나바나노사토에 해 질 무렵 도착해요. 토요일이라 도니치 에코 킷푸(620엔)를 쓰면 돼요.'},
+ {k:'d2b',t:'12/12 (토) 지브리 파크',s:'지브리 파크 하루 → MIRAI TOWER 야경',st:{start:'stay',t0:'08:10',day:6,eighth:false,opt:false,end:'stay',dl:'',sel:['ghibli','mirai'],dw:{ghibli:400,mirai:50}},
+  note:'지브리 파크 티켓을 구했다면 이 일정으로 바꾸세요. 주말 개장 9:00에 맞춰 신사카에마치역에서 히가시야마선 → 후지가오카 → 리니모로 가요. 12월 입장권은 10월 10일에 판매가 시작돼 이미 매진됐을 수 있으니 먼저 확인하세요.'},
+ {k:'d3',t:'12/13 (일) 출국일',s:'오스 → 치이카와 샵 → 아쓰타 신궁 → 히츠마부시 → 공항 18시',st:{start:'stay',t0:'09:30',day:0,eighth:false,opt:false,end:'centrair',dl:'18:00',sel:['osu-kannon','osu-shop','chiikawa','atsuta','horaiken'],dw:{'osu-kannon':20,'osu-shop':70,chiikawa:120,atsuta:60,horaiken:80}},
+  note:'일본 출발이 20:00이라 국제선 기준 2시간 전인 18:00까지 공항에 도착하도록 짰어요. 체크아웃하고 짐을 들고 다녀야 하니 나고야역 코인로커나 PARCO 근처 로커를 쓰면 편해요. 오스칸논 → 오스 상점가 → 치이카와 샵(10시 개점, 베이커리 팝업 포함) → 아쓰타 신궁 → 호라이켄 순서로 남쪽으로 내려가면, 메이테츠 진구마에역에서 공항까지 한 번에 가요.'}
+];
+let S={pre:'d2',ppl:5,dw:{},dl:''};Object.assign(S,JSON.parse(JSON.stringify(PRE[1].st)));
+try{const o=JSON.parse(localStorage.getItem('ngy-plan4')||'null');if(o&&Array.isArray(o.sel))S=Object.assign(S,o)}catch(e){}
+const HH=p=>(S.day===0||S.day===6)&&p.hw?p.hw:p.h;
+const endId=()=>S.end==='start'?S.start:(S.end||null);
+const save=()=>{try{localStorage.setItem('ngy-plan4',JSON.stringify(S))}catch(e){}};
+const mgOff=()=>S.day===1;
+const sn=id=>ST[id][0]+(id.startsWith('mg_')||id==='nabanabus'?'':'역');
+
+function transit(a,b){
+ const A=byId[a],B=byId[b],off=mgOff(),dist={},prev={},pq=[];
+ const push=(k,c,p,e)=>{if(dist[k]===undefined||c<dist[k]){dist[k]=c;prev[k]=[p,e];pq.push([c,k])}};
+ for(const [s,w] of A.acc){if(off&&s.startsWith('mg_'))continue;push(s+'|',w,null,{walk:w,st:s})}
+ const goal={};for(const [s,w] of B.acc){if(!(off&&s.startsWith('mg_')))goal[s]=w}
+ let best=null;
+ while(pq.length){
+  pq.sort((x,y)=>x[0]-y[0]);const [c,k]=pq.shift();if(c>dist[k])continue;if(best&&c>=best.c)break;
+  const [s,ln]=k.split('|');
+  if(goal[s]!==undefined&&ln&&ln!=='walk'){const tot=c+goal[s];if(!best||tot<best.c)best={c:tot,k,wB:goal[s],st:s}}
+  for(const e of adj[s]||[]){
+   if(off&&e.l==='MG')continue;
+   let add=e.t;
+   if(e.l!=='walk'&&e.l!==ln)add+=LN[e.l].w+(ln&&ln!=='walk'?2:0);
+   push(e.to+'|'+e.l,c+add,k,e);
+  }
+ }
+ if(!best)return null;
+ const edges=[];let k=best.k;
+ while(prev[k][0]!==null){edges.unshift(prev[k][1]);k=prev[k][0]}
+ const first=prev[k][1];
+ const segs=[];
+ for(const e of edges){const g=segs[segs.length-1];if(g&&g.l===e.l){g.to=e.to;g.min+=e.t;g.stops++;g.path.push(e.to)}else segs.push({l:e.l,from:e.from,to:e.to,min:e.t,stops:1,path:[e.from,e.to]})}
+ let sub=0,fare=0,mg=0;
+ for(const g of segs){const op=LN[g.l].op,m=g.min;
+  if(op==='sub')sub+=m;else if(op==='mg')mg+=210;else if(op==='jr')fare+=r10(150+10*m);
+  else if(op==='mt'||op==='mu'){fare+=r10(200+14*m)+(g.path.includes('centrair')?300:0)+(op==='mu'?450:0)}
+  else if(op==='kt')fare+=r10(150+9*m);else if(op==='li')fare+=r10(170+15*m);else if(op==='ao')fare+=r10(120+10*m);else if(op==='bn')fare+=220}
+ const subF=sub===0?0:sub<=4?210:sub<=9?250:sub<=15?270:sub<=22?310:340;
+ const path=[A.ll,...[first.st,...edges.map(e=>e.to)].map(s=>[ST[s][1],ST[s][2]]),B.ll];
+ return {mode:'transit',time:Math.round(best.c),wA:first.walk,stA:first.st,wB:best.wB,stB:best.st,segs,subF,mgF:mg,othF:fare,fare:subF+mg+fare,path};
+}
+function legFor(a,b){
+ const A=byId[a],B=byId[b],d=hav(A.ll,B.ll);
+ const walk=d<=3?{mode:'walk',time:Math.max(1,Math.round(d*1.25*1000/75)),fare:0,path:[A.ll,B.ll],km:d*1.25}:null;
+ const road=d*1.35;
+ const taxi={mode:'taxi',time:Math.round(road/0.42+4),fare:r10(500+Math.ceil(Math.max(0,road-0.91)/0.232)*100),path:[A.ll,B.ll]};
+ const tr=transit(a,b);
+ let main=tr||taxi;
+ if(walk&&(walk.time<=15||!tr||walk.time<=tr.time+3))main=walk;
+ const alts=[];
+ if(main!==walk&&walk&&walk.time<=35)alts.push(walk);
+ if(main!==tr&&tr)alts.push(tr);
+ if(main!==taxi&&d<25&&(main.time-taxi.time>=10))alts.push(taxi);
+ return {main,alts,a,b};
+}
+const cache={};
+const leg=(a,b)=>{const k=a+'>'+b+'>'+mgOff();return cache[k]||(cache[k]=legFor(a,b))};
+
+const T0=()=>{const [h,m]=(S.t0||'09:30').split(':').map(Number);return h*60+m};
+function sim(seq){
+ let t=T0(),pen=0,p=S.start;
+ for(const id of seq){const q=byId[id];t+=leg(p,id).main.time;
+  const h=HH(q);if(h){if(q.off&&q.off.includes(S.day))pen+=240;if(t<h[0]){pen+=(h[0]-t)*.5;t=h[0]}if(h[2]&&t>h[2])pen+=400+(t-h[2])}
+  if(q.dusk&&t<q.dusk){pen+=(q.dusk-t)*.3;t=q.dusk}
+  if(q.pref){if(t<q.pref[0])pen+=(q.pref[0]-t)*.6;if(t>q.pref[1])pen+=(t-q.pref[1])*.6}
+  t+=S.dw[id]??q.stay;p=id}
+ if(endId()&&seq.length)t+=leg(p,endId()).main.time;
+ return t-T0()+pen;
+}
+function order(){
+ const ids=S.sel.filter(i=>i!==S.start);
+ if(!S.opt||ids.length<2)return ids;
+ const cost=sim;
+ if(ids.length<=7){
+  let best=null,bc=1e9;
+  const perm=(arr,l)=>{if(l===arr.length){const c=cost(arr);if(c<bc){bc=c;best=arr.slice()}return}for(let i=l;i<arr.length;i++){[arr[l],arr[i]]=[arr[i],arr[l]];perm(arr,l+1);[arr[l],arr[i]]=[arr[i],arr[l]]}};
+  perm(ids.slice(),0);return best;
+ }
+ let left=ids.slice(),seq=[],p=S.start;
+ while(left.length){left.sort((x,y)=>leg(p,x).main.time-leg(p,y).main.time);p=left.shift();seq.push(p)}
+ let imp=true;
+ while(imp){imp=false;for(let i=0;i<seq.length-1;i++)for(let j=i+1;j<seq.length;j++){const t=seq.slice(0,i).concat(seq.slice(i,j+1).reverse(),seq.slice(j+1));if(cost(t)<cost(seq)-.5){seq=t;imp=true}}}
+ return seq;
+}
+
+const badge=l=>`<span class="badge" style="background:${LN[l].c}">${esc(LN[l].n)}</span>`;
+function legHTML(L){
+ const m=L.main,A=byId[L.a],B=byId[L.b];let head,steps='',c='#888';
+ if(m.mode==='walk'){head=`도보 ${m.time}분 <span class="mut">· 약 ${m.km.toFixed(1)}km</span>`;c='#8a948f'}
+ else if(m.mode==='taxi'){head=`택시 약 ${m.time}분 · 약 ${yen(m.fare)}`;c='#d8a31a'}
+ else{
+  const rides=m.segs.filter(g=>g.l!=='walk');c=LN[rides[0].l].c;
+  head=rides.map(g=>badge(g.l)).join(' ')+` ${m.time}분 · 약 ${yen(m.fare)}`;
+  const li=[];
+  if(m.wA)li.push(`${esc(sn(m.stA))}까지 도보 ${m.wA}분`);
+  for(const g of m.segs){
+   if(g.l==='walk')li.push(`${esc(ST[g.from][0])} → ${esc(ST[g.to][0])} 도보 환승 ${g.min}분`);
+   else li.push(`${badge(g.l)} ${esc(ST[g.from][0])} → ${esc(ST[g.to][0])} <span class="nw">${LN[g.l].op==='sub'||g.stops>1?g.stops+'정거장 · ':''}${g.min}분</span>`);
+  }
+  if(m.wB)li.push(`${esc(sn(m.stB))}에서 내려 도보 ${m.wB}분`);
+  li.push(`<span class="mut">승차 대기·환승 약 ${Math.max(0,m.time-m.segs.reduce((s,g)=>s+g.min,0)-m.wA-m.wB)}분 포함</span>`);
+  steps=`<ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+ }
+ const cars=Math.ceil(Math.max(1,S.ppl||1)/4);
+ const alt=L.alts.map(x=>x.mode==='walk'?`도보 ${x.time}분`:x.mode==='taxi'?`택시 약 ${x.time}분·1대 약 ${yen(x.fare)}${cars>1?` (${S.ppl}명이면 ${cars}대)`:''}`:`대중교통 ${x.time}분·약 ${yen(x.fare)}`).join(' · ');
+ return `<li class="leg"><span></span><div style="--c:${c}"><div class="mode">${head}</div>${steps}${alt?`<div class="alt">다른 방법: ${alt}</div>`:''}<a class="lk" href="${gm(A.ll,B.ll,m.mode==='walk'?'walking':m.mode==='taxi'?'driving':'transit')}">구글 지도에서 실시간 경로 보기</a></div></li>`;
+}
+
+function plan(){
+ const seq=order(),stops=[S.start,...seq];let pushedEnd=false;if(endId()&&seq.length&&endId()!==seq[seq.length-1]){stops.push(endId());pushedEnd=true}
+ const legs=[];for(let i=1;i<stops.length;i++)legs.push(leg(stops[i-1],stops[i]));
+ let t=T0();
+ const rows=[{id:S.start,arr:null,dep:t,first:true}];
+ legs.forEach((L,i)=>{
+  const id=stops[i+1],p=byId[id];let arr=t+L.main.time,st=arr;const w=[];
+  const last=pushedEnd&&i===legs.length-1;
+  const h=HH(p);if(!last&&h){
+   if(p.off&&p.off.includes(S.day))w.push('이 요일은 정기 휴무일 수 있어요');
+   if(arr<h[0]){st=h[0];w.push(`개장 ${hm(h[0])}까지 ${h[0]-arr}분 대기`)}
+   if(h[2]&&st>h[2])w.push(`입장 마감 ${hm(h[2])} 이후 도착이에요`);
+  }
+  if(!last&&p.dusk&&st<p.dusk){w.push(`<span style="color:var(--mut)">점등(16:00 무렵)에 맞춰 ${p.dusk-st}분 여유 · 앞 장소에서 더 머물러도 돼요</span>`);st=p.dusk}
+  if(id==='ghibli')w.push('날짜 지정 예약 티켓 필수');
+  const dw=last?0:(S.dw[id]??p.stay);
+  rows.push({id,arr,st,dep:st+dw,dw,w,last});t=st+dw;
+ });
+ return {stops,legs,rows,seq};
+}
+
+function passAdvice(legs){
+ let sub=0,mg=0,oth=0;
+ for(const L of legs){const m=L.main;if(m.mode==='transit'){sub+=m.subF;mg+=m.mgF;oth+=m.othF}}
+ const city=sub+mg;if(!city)return {city,oth,txt:'시내 지하철·버스를 거의 타지 않는 일정이라 교통카드로 그때그때 내는 게 나아요.'};
+ const wknd=S.day===0||S.day===6||S.eighth;const opts=[['교통카드로 그때그때',city]];
+ if(wknd)opts.push(['도니치 에코 킷푸',620]);
+ else{opts.push(['버스·지하철 1일권',870]);opts.push(['지하철 24시간권 + 메구루 개별',760+mg]);if(mg)opts.push(['메구루 1일권 + 지하철 개별',500+sub])}
+ opts.sort((x,y)=>x[1]-y[1]);const b=opts[0];
+ const txt=b[0]==='교통카드로 그때그때'?`개별 요금 합계 약 ${yen(city)}라 패스 없이 교통카드가 가장 저렴해요.`:`<b>${b[0]}</b> 추천 · ${yen(b[1])} (개별 구매 시 약 ${yen(city)}, 약 ${yen(Math.max(0,city-b[1]))} 절약)`;
+ return {city,oth,txt,best:b[1]};
+}
+
+function renderPicker(){
+ const groups=[['치이카와','chiikawa'],['시내 명소','sights'],['먹거리','food'],['근교','trips'],['교통 거점','hub']];
+ const seq=order();
+ document.getElementById('picker').innerHTML=groups.map(([t,c])=>`<div class="grp"><h3>${t}</h3><div class="chips">${P.filter(p=>p.cat===c&&p.id!==S.start).map(p=>{const on=S.sel.includes(p.id),i=seq.indexOf(p.id);return `<button type="button" class="chip" data-tog="${p.id}" aria-pressed="${on}">${on&&i>=0?`<b>${i+1}</b>`:''}${esc(p.n)}</button>`}).join('')}</div></div>`).join('');
+}
+
+function render(){
+ save();renderPicker();
+ const R=plan();window.__plan=R;
+ const tl=document.getElementById('tl'),sum=document.getElementById('sum'),pb=document.getElementById('passbox');
+ if(!R.seq.length){tl.innerHTML='<li><span></span><div class="empty">가고 싶은 장소를 한 곳 이상 선택해 주세요.</div></li>';sum.innerHTML='';pb.innerHTML='';drawMap(R);return}
+ const move=R.legs.reduce((s,L)=>s+L.main.time,0);
+ const pa=passAdvice(R.legs);
+ const endT=R.rows[R.rows.length-1].dep;
+ const fareTot=(pa.best!==undefined?pa.best:pa.city)+pa.oth+R.legs.reduce((s,L)=>s+(L.main.mode==='taxi'?L.main.fare:0),0);
+ const n=Math.max(1,S.ppl||1),cars=Math.ceil(n/4),taxi=R.legs.reduce((s,L)=>s+(L.main.mode==='taxi'?L.main.fare:0),0);const grp=(fareTot-taxi)*n+taxi*cars;
+ sum.innerHTML=`<div><small>방문지</small><strong>${R.seq.length}곳</strong></div><div><small>총 이동 시간</small><strong>${Math.floor(move/60)?Math.floor(move/60)+'시간 ':''}${move%60}분</strong></div><div><small>교통비 1인 / ${n}명</small><strong>${yen(fareTot)} / ${yen(grp)}</strong></div><div><small>일정 종료</small><strong>${hm(endT)}</strong></div>`;
+ const dlm=S.dl?(+S.dl.split(':')[0])*60+(+S.dl.split(':')[1]):0;const lastArr=R.rows[R.rows.length-1].st;
+ pb.innerHTML=(dlm?(lastArr>dlm?`<div class="pass" style="border-color:var(--warn)"><b>공항 도착이 늦어요.</b> 예상 도착 ${hm(lastArr)}로, 목표 ${S.dl}보다 ${lastArr-dlm}분 늦어요. 머무는 시간을 줄이거나 한 곳을 빼세요.</div>`:`<div class="pass"><b>공항 도착 ${hm(lastArr)}</b> · 목표 ${S.dl}까지 ${dlm-lastArr}분 여유가 있어요. 20:00 출발편 기준이에요.</div>`):'')+(endT>22*60&&!dlm?`<div class="pass" style="border-color:var(--warn)"><b>하루 일정으로는 길어요.</b> ${hm(endT)}에 끝나요. 근교 여행지는 다른 날로 나누거나 장소를 줄여 보세요.</div>`:'')+`<div class="pass">${pa.txt}${pa.oth?` <span class="mut">· 메이테츠·긴테쓰·리니모 등 약 ${yen(pa.oth)}은 패스 적용 외</span>`:''}${mgOff()?'<div class="mut" style="font-size:14px">월요일은 메구루 버스가 운휴라 지하철 위주로 계산했어요.</div>':''}</div>`;
+ let h='';
+ R.rows.forEach((r,i)=>{
+  const p=byId[r.id];
+  if(i>0)h+=legHTML(R.legs[i-1]);
+  if(r.first)h+=`<li class="stop"><span class="time">${hm(r.dep)}</span><div><b>${esc(p.n)}</b> <span class="mut">출발</span></div></li>`;
+  else h+=`<li class="stop"><span class="time">${hm(r.st)}</span><div><b>${i}. ${esc(p.n)}</b>${r.last?' <span class="mut">도착</span>':`<br><label class="dw">머무는 시간 <input type="number" min="0" step="10" value="${r.dw}" data-dw="${r.id}" id="dw-${r.id}">분 · ${hm(r.dep)} 출발</label>`}${r.w&&r.w.length?r.w.map(x=>`<div class="warn">${x}</div>`).join(''):''}</div></li>`;
+ });
+ tl.innerHTML=h;drawMap(R);
+}
+
+const svg=document.getElementById('map'),fig=document.getElementById('fig');
+function drawMap(R){
+ const W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;
+ R=R||window.__plan;if(!R)return;
+ const offAir=R.stops.includes('centrair')&&new Set(R.stops).size>2;const pts=R.stops.filter(i=>!(offAir&&i==='centrair')).map(i=>byId[i].ll);
+ pts.push([35.1709,136.8816],[35.17,136.9085]);
+ let a0=Math.min(...pts.map(p=>p[0])),a1=Math.max(...pts.map(p=>p[0])),o0=Math.min(...pts.map(p=>p[1])),o1=Math.max(...pts.map(p=>p[1]));
+ const ca=(a0+a1)/2,co=(o0+o1)/2;let da=Math.max(a1-a0,.035),dn=Math.max(o1-o0,.045);da*=1.25;dn*=1.25;
+ const k=Math.cos(ca*Math.PI/180),pad=34;
+ const s=Math.min((W-2*pad)/(dn*k),(H-2*pad)/da);
+ const X=ll=>W/2+(ll[1]-co)*k*s,Y=ll=>H/2-(ll[0]-ca)*s;
+ const wide=da>.2;
+ let g='';
+ for(const q of SEQ){if(q[0]==='MU')continue;const l=LN[q[0]];const isSub=l.op==='sub';const d=q.slice(1).map(x=>`${X([ST[x[0]][1],ST[x[0]][2]]).toFixed(1)},${Y([ST[x[0]][1],ST[x[0]][2]]).toFixed(1)}`).join(' ');g+=`<polyline points="${d}" fill="none" stroke="${l.c}" stroke-width="${isSub?3:2}" stroke-opacity=".28" stroke-linejoin="round"${isSub?'':' stroke-dasharray="6 4"'}/>`}
+ if(!wide)for(const [id,v] of Object.entries(ST)){if(id.startsWith('mg_'))continue;g+=`<circle cx="${X([v[1],v[2]])}" cy="${Y([v[1],v[2]])}" r="2.2" fill="var(--mut)" opacity=".5"/>`}
+ R.legs.forEach(L=>{const m=L.main;
+  if(m.mode==='transit'){
+   const A=byId[L.a],B=byId[L.b];const segPts=[];
+   g+=`<polyline points="${X(A.ll)},${Y(A.ll)} ${X([ST[m.stA][1],ST[m.stA][2]])},${Y([ST[m.stA][1],ST[m.stA][2]])}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="2 4"/>`;
+   for(const sg of m.segs){const d=sg.path.map(x=>`${X([ST[x][1],ST[x][2]])},${Y([ST[x][1],ST[x][2]])}`).join(' ');g+=sg.l==='walk'?`<polyline points="${d}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="2 4"/>`:`<polyline points="${d}" fill="none" stroke="${LN[sg.l].c}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`}
+   g+=`<polyline points="${X([ST[m.stB][1],ST[m.stB][2]])},${Y([ST[m.stB][1],ST[m.stB][2]])} ${X(B.ll)},${Y(B.ll)}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="2 4"/>`;
+  }else{const [p,q]=m.path;g+=`<line x1="${X(p)}" y1="${Y(p)}" x2="${X(q)}" y2="${Y(q)}" stroke="${m.mode==='taxi'?'#d8a31a':'var(--ink)'}" stroke-width="${m.mode==='taxi'?4:2.5}" stroke-dasharray="${m.mode==='taxi'?'8 5':'2 5'}" stroke-linecap="round"/>`}
+ });
+ for(const p of P){if(R.stops.includes(p.id))continue;const x=X(p.ll),y=Y(p.ll);if(x<0||y<0||x>W||y>H)continue;g+=`<g data-tog="${p.id}" style="cursor:pointer"><title>${esc(p.n)} 추가</title><circle cx="${x}" cy="${y}" r="11" fill="transparent"/><circle cx="${x}" cy="${y}" r="5" fill="var(--bg)" stroke="var(--roof)" stroke-width="2"/></g>`}
+ const pins=R.stops.map(id=>byId[id].ll).map(ll=>({x1:X(ll)-14,x2:X(ll)+14,y1:Y(ll)-14,y2:Y(ll)+14}));const boxes=[];
+ const hit=b=>b.x1<4||b.x2>W-4||b.y1<4||b.y2>H-4||boxes.some(o=>b.x1<o.x2&&b.x2>o.x1&&b.y1<o.y2&&b.y2>o.y1)||pins.some(o=>b.x1<o.x2&&b.x2>o.x1&&b.y1<o.y2&&b.y2>o.y1);
+ const lab=new Set();
+ R.stops.forEach((id,i)=>{if(lab.has(id))return;lab.add(id);const p=byId[id],x=X(p.ll),y=Y(p.ll);const n=i===0?'출':(i===R.stops.length-1&&endId()===id&&!R.seq.includes(id)?'끝':String(i));
+  const tw=[...p.n].reduce((a,c)=>a+(c.charCodeAt(0)>255?13:7.5),0);let right=true,ly=y+4,ok=false;
+  for(const dy of [0,-18,18,-34,34]){for(const r of [true,false]){const b=r?{x1:x+17,x2:x+19+tw,y1:y+dy-10,y2:y+dy+6}:{x1:x-19-tw,x2:x-17,y1:y+dy-10,y2:y+dy+6};if(!hit(b)){right=r;ly=y+dy+4;boxes.push(b);ok=true;break}}if(ok)break}
+  if(!ok){right=x<W-tw-24;ly=y+4}
+  g+=`<g data-tog="${i===0?'':id}"><circle cx="${x}" cy="${y}" r="13" fill="${i===0?'var(--ink)':'var(--gold)'}" stroke="var(--bg)" stroke-width="2"/><text x="${x}" y="${y+4.5}" text-anchor="middle" style="stroke:none;font-weight:700;font-size:12px;fill:${i===0?'var(--bg)':'#111'}">${n}</text><text x="${right?x+18:x-18}" y="${ly}" text-anchor="${right?'start':'end'}" style="font-weight:500">${esc(p.n)}</text></g>`});
+ svg.innerHTML=g;
+ document.getElementById('maptag').textContent=(wide?'광역 보기 · 점선은 철도':'도심 보기 · 빈 점을 눌러 추가')+(offAir?' · 공항은 지도 밖(남쪽)':'');
+}
+const ro=new ResizeObserver(()=>drawMap());ro.observe(fig);
+
+function card(p){
+ const acc=p.acc.filter(a=>!a[0].startsWith('mg_')).map(a=>`${ST[a[0]][0]}역 도보 ${a[1]}분`).slice(0,2).join(', ')+(p.acc.some(a=>a[0].startsWith('mg_'))?' · 메구루 버스':'');
+ const on=S.sel.includes(p.id);
+ return `<article class="card" data-s="${esc((p.n+' '+p.jp+' '+p.d+' '+(p.fee||'')).toLowerCase())}"><div><h3>${esc(p.n)}</h3><div class="jp">${esc(p.jp)}</div></div><p>${esc(p.d)}</p><dl><dt>요금</dt><dd>${esc(p.fee||'—')}</dd>${p.xh?`<dt>시간</dt><dd>${esc(p.xh)}</dd>`:''}<dt>가는 법</dt><dd>${esc(acc)}</dd></dl><div class="links"><button type="button" data-tog="${p.id}" aria-pressed="${on}">${on?'경로에 담김':'경로에 추가'}</button><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.jp)}">지도</a><a href="https://search.naver.com/search.naver?query=${encodeURIComponent('나고야 '+p.n+' 후기')}">네이버 후기</a><a href="https://www.google.com/search?q=${encodeURIComponent(p.jp)}">구글</a>${p.url?`<a href="${p.url}">공식</a>`:''}</div></article>`;
+}
+function dish(f){return `<article class="card" data-s="${esc((f.join(' ')).toLowerCase())}"><div><h3>${esc(f[0])}</h3><div class="jp">${esc(f[1])}</div></div><p>${esc(f[2])}</p><dl><dt>추천</dt><dd>${esc(f[3])}</dd></dl><div class="links"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f[1]+' 名古屋')}">근처 가게 지도</a><a href="https://search.naver.com/search.naver?query=${encodeURIComponent('나고야 '+f[0]+' 맛집')}">네이버 맛집</a><a href="https://www.google.com/search?q=${encodeURIComponent('名古屋 '+f[1]+' 人気店')}">일본어 검색</a></div></article>`}
+function cards(){
+ document.getElementById('c-chiikawa').innerHTML=P.filter(p=>p.cat==='chiikawa').map(card).join('');
+ document.getElementById('c-sights').innerHTML=P.filter(p=>p.cat==='sights').map(card).join('');
+ document.getElementById('c-food').innerHTML=FOOD.map(dish).join('')+P.filter(p=>p.cat==='food').map(card).join('');
+ document.getElementById('c-trips').innerHTML=P.filter(p=>p.cat==='trips').map(card).join('');
+ for(const sec of ['sights','food','trips'])filt(sec);
+}
+const WEB={sights:['https://www.google.com/search?q=','나고야 '],food:['https://search.naver.com/search.naver?query=','나고야 '],trips:['https://www.google.com/search?q=','나고야 근교 ']};
+function filt(sec){
+ const q=document.getElementById('q-'+sec).value.trim().toLowerCase(),box=document.getElementById('c-'+sec);let n=0;
+ for(const c of box.querySelectorAll('.card')){const ok=!q||c.dataset.s.includes(q);c.hidden=!ok;if(ok)n++}
+ let e=box.querySelector('.empty');if(!n){if(!e){e=document.createElement('p');e.className='empty';box.appendChild(e)}e.textContent='가이드에 없는 항목이에요. 오른쪽 "웹에서 더 찾기"로 검색해 보세요.'}else if(e)e.remove();
+ document.getElementById('w-'+sec).href=WEB[sec][0]+encodeURIComponent(WEB[sec][1]+(q||(sec==='food'?'맛집':'가볼만한곳')));
+}
+for(const sec of ['sights','food','trips'])document.getElementById('q-'+sec).addEventListener('input',()=>filt(sec));
+
+function toggle(id){if(!id||id===S.start)return;S.pre='';S.gen='';syncCtl();const i=S.sel.indexOf(id);if(i>=0)S.sel.splice(i,1);else S.sel.push(id);render();for(const b of document.querySelectorAll(`.links [data-tog="${id}"]`)){const on=S.sel.includes(id);b.setAttribute('aria-pressed',on);b.textContent=on?'경로에 담김':'경로에 추가'}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tog]');if(t&&t.dataset.tog)toggle(t.dataset.tog)});
+document.getElementById('tl').addEventListener('change',e=>{const id=e.target.dataset.dw;if(id){S.dw[id]=Math.max(0,+e.target.value||0);render();const el=document.getElementById('dw-'+id);if(el)el.focus()}});
+const st=document.getElementById('start');st.innerHTML=P.map(p=>`<option value="${p.id}">${esc(p.n)}</option>`).join('');st.value=S.start;
+st.addEventListener('change',()=>{S.start=st.value;S.sel=S.sel.filter(i=>i!==S.start);render()});
+const dayEl=document.getElementById('day');dayEl.value=String(S.day);dayEl.addEventListener('change',()=>{S.day=+dayEl.value;render()});
+for(const [id,key] of [['opt','opt'],['eighth','eighth']]){const el=document.getElementById(id);el.checked=S[key];el.addEventListener('change',()=>{S[key]=el.checked;render()})}
+const t0=document.getElementById('t0');t0.value=S.t0;t0.addEventListener('change',()=>{S.t0=t0.value||'09:30';render()});
+document.getElementById('clear').addEventListener('click',()=>{S.sel=[];S.dw={};S.pre='';render()});
+const endEl=document.getElementById('end');endEl.innerHTML='<option value="">없음 (마지막 방문지에서 끝)</option><option value="start">출발지로 돌아오기</option>'+P.map(p=>`<option value="${p.id}">${esc(p.n)}</option>`).join('');
+endEl.addEventListener('change',()=>{S.end=endEl.value;S.dl=S.end==='centrair'?(S.dl||'18:00'):'';render()});
+const pplEl=document.getElementById('ppl');pplEl.addEventListener('change',()=>{S.ppl=Math.max(1,+pplEl.value||1);render()});
+function syncCtl(){st.value=S.start;dayEl.value=String(S.day);t0.value=S.t0;endEl.value=S.end||'';pplEl.value=S.ppl;for(const id of ['opt','eighth'])document.getElementById(id).checked=!!S[id];
+ document.getElementById('pre').innerHTML='<h3 style="grid-column:1/-1;font-size:19px">숙소 YONESHO BLD 기준 추천 동선 · 12/11~13</h3>'+PRE.map(x=>`<button type="button" data-pre="${x.k}" aria-pressed="${S.pre===x.k}"><b>${esc(x.t)}</b><span>${esc(x.s)}</span></button>`).join('');
+ const cur=PRE.find(x=>x.k===S.pre);document.getElementById('prenote').innerHTML=cur?`<p class="prenote">${esc(cur.note)}</p>`:S.gen?`<p class="prenote">${S.gen}</p>`:'';}
+document.getElementById('pre').addEventListener('click',e=>{const b=e.target.closest('[data-pre]');if(!b)return;const x=PRE.find(q=>q.k===b.dataset.pre);Object.assign(S,JSON.parse(JSON.stringify(x.st)),{pre:x.k});syncCtl();render()});
+for(const id of ['start','day','t0','opt','eighth','end'])document.getElementById(id).addEventListener('change',()=>{S.pre='';syncCtl()});
+const THEMES=[
+ {n:'역사·문화',why:'성과 신사, 일본 정원을 중심으로 나고야의 무사 도시 역사를 따라가요.',ids:['castle','kinshachi','tokugawa','atsuta','shirotori','osu-kannon','horaiken']},
+ {n:'치이카와·쇼핑',why:'치이카와 샵과 오스 상점가, 사카에 쇼핑 거리를 묶은 쇼핑 동선이에요.',ids:['chiikawa','osu-shop','osu-kannon','oasis','mirai','yabaton','kinshachi']},
+ {n:'야경·일루미네이션',night:1,why:'낮에는 가볍게 돌고 해 진 뒤 겨울 일루미네이션과 전망대를 보는 동선이에요.',ids:['nabana','mirai','oasis','noritake','osu-shop','kinshachi']},
+ {n:'나고야메시 먹방',why:'히츠마부시·미소카츠 등 나고야 대표 음식을 먹으며 사이사이 명소를 들러요.',ids:['horaiken','yabaton','kinshachi','atsuta','osu-shop','osu-kannon','castle']},
+ {n:'아이와 함께',why:'체험형 박물관과 동물원·수족관 위주로 짜서 아이들이 지루하지 않아요.',ids:['science','aquarium','toyota-museum','higashiyama','scmaglev','legoland','noritake']},
+ {n:'산업·기술',why:'도요타와 노리타케, 리니어까지 제조업 도시 나고야를 보여주는 동선이에요.',ids:['toyota-museum','noritake','scmaglev','toyota-auto','mirai']},
+ {n:'근교 당일치기',why:'시내를 벗어나 성하마을이나 일루미네이션을 보고 돌아오는 동선이에요.',ids:['inuyama','nabana','ghibli','toyota-auto']}
+];
+let thIx=Math.floor(Math.random()*THEMES.length),lastKey='';
+function newRoute(){
+ const endS=endId(),lim=S.dl?(+S.dl.split(':')[0])*60+(+S.dl.split(':')[1]):(endS?21*60+30:21*60);
+ for(let tries=0;tries<THEMES.length*3;tries++){
+  thIx=(thIx+1+(tries?Math.floor(Math.random()*THEMES.length):0))%THEMES.length;const th=THEMES[thIx];
+  const pool=th.ids.filter(id=>byId[id]&&id!==S.start&&id!==endS&&!(byId[id].off||[]).includes(S.day)).sort(()=>Math.random()-.5).sort((a,b)=>(byId[a].pref?1:0)-(byId[b].pref?1:0));
+  S.dw={};S.opt=true;S.pre='';let sel=[];
+  for(const id of pool){if(sel.length>=6)break;if(th.night&&!byId[id].pref&&sel.filter(i=>!byId[i].pref).length>=3)continue;S.sel=[...sel,id];const r=plan();const lastRow=r.rows[r.rows.length-1];
+   const bad=r.rows.some(x=>(x.w||[]).some(w=>w.includes('마감')||w.includes('휴무'))||(!x.first&&!x.last&&byId[x.id].pref&&x.st<byId[x.id].pref[0]-60));const fin=lastRow.last?lastRow.st:lastRow.dep;
+   if(!bad&&fin<=lim)sel.push(id)}
+  const key=sel.slice().sort().join();
+  if(sel.length>=2&&key!==lastKey&&!(th.night&&!sel.some(i=>byId[i].pref))){lastKey=key;S.sel=sel;S.gen=`<b>새 추천 · ${esc(th.n)}</b> · ${esc(th.why)} 휴무일·입장 마감·${S.dl?'공항 도착 '+esc(S.dl):'귀가 시간'}을 넘지 않는 범위에서 ${sel.length}곳을 골라 가장 빠른 순서로 정렬했어요. 다시 누르면 다른 테마로 바뀌어요.`;syncCtl();render();return}
+ }
+ S.gen='조건에 맞는 새 경로를 찾지 못했어요. 출발 시각을 앞당기거나 공항 도착 목표를 늦춰 보세요.';syncCtl();render();
+}
+document.getElementById('gen').addEventListener('click',newRoute);
+syncCtl();
+
+let done={};try{done=JSON.parse(localStorage.getItem('ngy-check')||'{}')}catch(e){}
+document.getElementById('cl').innerHTML=CHECK.map((c,i)=>`<li><label><input type="checkbox" id="ck${i}" data-ck="${i}" ${done[i]?'checked':''}>${esc(c)}</label></li>`).join('');
+document.getElementById('cl').addEventListener('change',e=>{const i=e.target.dataset.ck;if(i!==undefined){done[i]=e.target.checked;try{localStorage.setItem('ngy-check',JSON.stringify(done))}catch(x){}}});
+
+const VIEWS=[...document.querySelectorAll('.view')].map(v=>v.dataset.view);
+function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'planner';
+ for(const el of document.querySelectorAll('.view'))el.hidden=el.dataset.view!==v;
+ for(const a of document.querySelectorAll('.nav a')){if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+ const t=VIEWS.indexOf(v);document.title=['경로 플래너','교통·패스','치이카와','명소','먹거리','근교','겨울 이벤트','체크리스트'][t]+' · 나고야 여행 가이드';
+ try{window.scrollTo(0,0)}catch(e){}if(v==='planner')setTimeout(()=>drawMap(),0);}
+window.addEventListener('hashchange',route);
+cards();render();route();
+}
+</script>
+</body>
+</html>
